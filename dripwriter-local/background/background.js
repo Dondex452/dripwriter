@@ -158,6 +158,11 @@ async function handleMessage(message, sender, sendResponse) {
         sendResponse({ success: true });
         break;
         
+      case 'updateProgress':
+        await handleUpdateProgress(message.typedCharacters);
+        sendResponse({ success: true });
+        break;
+        
       default:
         sendResponse({ success: false, error: 'Unknown action' });
     }
@@ -317,6 +322,20 @@ async function handleTypingComplete() {
   
   // Notify popup
   notifyPopup('dripCompleted', {});
+}
+
+/**
+ * Handle progress update from content script
+ */
+async function handleUpdateProgress(typedCharacters) {
+  dripState.typedCharacters = typedCharacters;
+  await saveState();
+  
+  // Notify popup
+  notifyPopup('progressUpdate', {
+    typedCharacters: dripState.typedCharacters,
+    status: dripState.status
+  });
 }
 
 /**
